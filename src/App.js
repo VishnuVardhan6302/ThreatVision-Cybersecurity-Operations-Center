@@ -11,6 +11,9 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import SecurityEvents from "./pages/SecurityEvents";
 import VulnerabilityManagement from "./pages/VulnerabilityManagement";
+import IncidentRegistration from "./components/IncidentRegistration";
+
+import "./App.css";
 
 // Check whether the admin is logged in
 function ProtectedRoute({ children }) {
@@ -27,16 +30,20 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* Default route */}
         <Route
           path="/"
           element={<Navigate to="/login" replace />}
         />
 
+        {/* Login */}
         <Route
           path="/login"
           element={<Login />}
         />
 
+        {/* Dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -46,6 +53,7 @@ function App() {
           }
         />
 
+        {/* Security Events */}
         <Route
           path="/security-events"
           element={
@@ -55,6 +63,7 @@ function App() {
           }
         />
 
+        {/* Vulnerability Management */}
         <Route
           path="/vulnerabilities"
           element={
@@ -64,10 +73,22 @@ function App() {
           }
         />
 
+        {/* Incident Registration */}
+        <Route
+          path="/incident-registration"
+          element={
+            <ProtectedRoute>
+              <IncidentRegistration />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown routes */}
         <Route
           path="*"
           element={<Navigate to="/login" replace />}
         />
+
       </Routes>
     </BrowserRouter>
   );
