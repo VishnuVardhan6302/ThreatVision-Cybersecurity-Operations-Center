@@ -16,154 +16,64 @@ import {
   ChevronDown,
   Radio,
   Server,
-  Globe
+  Globe,
+  Plus,
+  Trash2,
+  LogOut,
+  Pencil
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import "./style.css";
 
-const initialEvents = [
-  {
-    id: "EVT-1024",
-    event: "Suspicious Login Attempt",
-    source: "192.168.1.105",
-    destination: "10.0.0.12",
-    type: "Authentication",
-    severity: "Critical",
-    status: "Open",
-    time: "10:42:15",
-    description: "Multiple suspicious login attempts detected from an unknown IP address.",
-    device: "Authentication Server",
-    action: "Login attempts blocked"
-  },
-  {
-    id: "EVT-1023",
-    event: "Malware Detection",
-    source: "10.0.0.45",
-    destination: "10.0.0.1",
-    type: "Malware",
-    severity: "High",
-    status: "Investigating",
-    time: "10:38:22",
-    description: "Potential malware activity detected on an internal workstation.",
-    device: "Workstation-045",
-    action: "Endpoint isolated"
-  },
-  {
-    id: "EVT-1022",
-    event: "Unauthorized Access",
-    source: "172.16.0.12",
-    destination: "10.0.0.25",
-    type: "Access Control",
-    severity: "Medium",
-    status: "Open",
-    time: "10:31:08",
-    description: "An unauthorized access attempt was identified.",
-    device: "Database Server",
-    action: "Access denied"
-  },
-  {
-    id: "EVT-1021",
-    event: "Firewall Policy Violation",
-    source: "192.168.1.210",
-    destination: "10.0.0.5",
-    type: "Network",
-    severity: "Low",
-    status: "Resolved",
-    time: "10:25:41",
-    description: "Network traffic violated a configured firewall policy.",
-    device: "Network Firewall",
-    action: "Traffic restricted"
-  },
-  {
-    id: "EVT-1020",
-    event: "Multiple Failed Logins",
-    source: "10.0.0.89",
-    destination: "10.0.0.12",
-    type: "Authentication",
-    severity: "High",
-    status: "Investigating",
-    time: "10:19:33",
-    description: "Repeated authentication failures were detected.",
-    device: "Login Gateway",
-    action: "Account temporarily restricted"
-  },
-  {
-    id: "EVT-1019",
-    event: "Port Scanning Activity",
-    source: "172.16.0.90",
-    destination: "10.0.0.18",
-    type: "Network",
-    severity: "Medium",
-    status: "Open",
-    time: "10:12:09",
-    description: "Unusual port scanning activity detected on the network.",
-    device: "Network Gateway",
-    action: "Traffic monitored"
-  },
-  {
-    id: "EVT-1018",
-    event: "Suspicious File Download",
-    source: "192.168.1.65",
-    destination: "10.0.0.22",
-    type: "Malware",
-    severity: "Critical",
-    status: "Open",
-    time: "10:05:44",
-    description: "A suspicious executable file download was identified.",
-    device: "File Server",
-    action: "Download blocked"
-  },
-  {
-    id: "EVT-1017",
-    event: "Unusual Data Transfer",
-    source: "10.0.0.76",
-    destination: "172.16.0.4",
-    type: "Network",
-    severity: "Low",
-    status: "Resolved",
-    time: "09:58:20",
-    description: "An unusual outbound data transfer was recorded.",
-    device: "Data Server",
-    action: "Transfer reviewed"
-  }
-];
+const STORAGE_KEY = "threatvision_security_events";
+
+const emptyForm = {
+  event: "",
+  source: "",
+  destination: "",
+  type: "",
+  severity: "Medium",
+  status: "Open",
+  device: "",
+  description: "",
+  action: ""
+};
 
 function SecurityEvents() {
-  const [events, setEvents] = useState(initialEvents);
+  const navigate = useNavigate();
+
+  const [events, setEvents] = useState(() => {
+    try {
+      const savedEvents = localStorage.getItem(STORAGE_KEY);
+      return savedEvents ? JSON.parse(savedEvents) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [search, setSearch] = useState("");
   const [severityFilter, setSeverityFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [liveMode, setLiveMode] = useState(true);
 
-  // Frontend-only live event simulation
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
+
+  // Save manually entered events
   useEffect(() => {
-    if (!liveMode) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+  }, [events]);
 
-    const timer = setInterval(() => {
-      setEvents((previous) => {
-        const newEvent = {
-          id: `EVT-${1025 + previous.length}`,
-          event: "Unusual Network Activity",
-          source: "192.168.1.150",
-          destination: "10.0.0.15",
-          type: "Network",
-          severity: "Medium",
-          status: "Open",
-          time: new Date().toLocaleTimeString("en-GB"),
-          description: "A simulated network activity event was generated.",
-          device: "Network Monitoring System",
-          action: "Activity flagged for review"
-        };
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("threatvisionAdmin");
+    sessionStorage.removeItem("threatvisionAdmin");
+    navigate("/login", { replace: true });
+  };
 
-        return [newEvent, ...previous].slice(0, 50);
-      });
-    }, 15000);
-
-    return () => clearInterval(timer);
-  }, [liveMode]);
-
+  // Filter events
   const filteredEvents = events.filter((event) => {
     const searchText = search.toLowerCase();
 
@@ -174,14 +84,17 @@ function SecurityEvents() {
       event.type.toLowerCase().includes(searchText);
 
     const matchesSeverity =
-      severityFilter === "All" || event.severity === severityFilter;
+      severityFilter === "All" ||
+      event.severity === severityFilter;
 
     const matchesStatus =
-      statusFilter === "All" || event.status === statusFilter;
+      statusFilter === "All" ||
+      event.status === statusFilter;
 
     return matchesSearch && matchesSeverity && matchesStatus;
   });
 
+  // Statistics
   const criticalCount = events.filter(
     (event) => event.severity === "Critical"
   ).length;
@@ -194,8 +107,98 @@ function SecurityEvents() {
     (event) => event.status === "Open"
   ).length;
 
+  // Input handling
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  };
+
+  // Open add form
+  const openAddForm = () => {
+    setFormData(emptyForm);
+    setEditingId(null);
+    setShowForm(true);
+  };
+
+  // Open edit form
+  const openEditForm = (event) => {
+    setFormData({
+      event: event.event,
+      source: event.source,
+      destination: event.destination,
+      type: event.type,
+      severity: event.severity,
+      status: event.status,
+      device: event.device,
+      description: event.description,
+      action: event.action
+    });
+
+    setEditingId(event.id);
+    setShowForm(true);
+    setSelectedEvent(null);
+  };
+
+  // Add or update event
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const requiredFields = [
+      formData.event,
+      formData.source,
+      formData.type,
+      formData.description
+    ];
+
+    if (requiredFields.some((field) => !field.trim())) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (editingId) {
+      setEvents((previous) =>
+        previous.map((event) =>
+          event.id === editingId
+            ? { ...event, ...formData }
+            : event
+        )
+      );
+    } else {
+      const newEvent = {
+        ...formData,
+        id: `EVT-${Date.now()}`,
+        time: new Date().toLocaleString()
+      };
+
+      setEvents((previous) => [newEvent, ...previous]);
+    }
+
+    setFormData(emptyForm);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  // Delete event
+  const handleDelete = (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this security event?"
+    );
+
+    if (!confirmed) return;
+
+    setEvents((previous) =>
+      previous.filter((event) => event.id !== id)
+    );
+
+    setSelectedEvent(null);
+  };
+
+  // Clear filters only
   const refreshEvents = () => {
-    setEvents([...initialEvents]);
     setSearch("");
     setSeverityFilter("All");
     setStatusFilter("All");
@@ -243,15 +246,33 @@ function SecurityEvents() {
 
         <div className="events-sidebar-status">
           <span className="events-online-dot"></span>
-          All Systems Operational
+          Manual Event Monitoring
         </div>
 
         <div className="events-admin">
           <div className="events-admin-avatar">SA</div>
+
           <div>
             <h4>Security Admin</h4>
             <span>Administrator</span>
           </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
+            style={{
+              marginLeft: "auto",
+              background: "transparent",
+              border: "none",
+              color: "#aab9c8",
+              cursor: "pointer",
+              padding: "8px"
+            }}
+          >
+            <LogOut size={18} />
+          </button>
         </div>
 
       </aside>
@@ -267,9 +288,9 @@ function SecurityEvents() {
           </div>
 
           <div className="events-header-actions">
+
             <button className="events-bell">
               <Bell size={20} />
-              <span></span>
             </button>
 
             <div className="events-header-profile">
@@ -277,6 +298,7 @@ function SecurityEvents() {
               <span>Security Admin</span>
               <ChevronDown size={15} />
             </div>
+
           </div>
 
         </header>
@@ -288,12 +310,14 @@ function SecurityEvents() {
 
             <div>
               <h1>Security Event Monitoring</h1>
-              <p>Track, monitor and analyze detected security events.</p>
+              <p>
+                Track, monitor and analyze detected security events.
+              </p>
             </div>
 
             <div className="events-live-control">
               <span className="events-online-dot"></span>
-              {liveMode ? "LIVE FEED ACTIVE" : "LIVE FEED PAUSED"}
+              MANUAL DATA ENTRY
             </div>
 
           </div>
@@ -346,16 +370,30 @@ function SecurityEvents() {
 
               <div>
                 <h3>Event Activity</h3>
-                <p>Search and filter all detected security events.</p>
+                <p>Search and filter all recorded security events.</p>
               </div>
 
-              <button
-                className="events-refresh-button"
-                onClick={refreshEvents}
-              >
-                <RefreshCw size={16} />
-                Reset Data
-              </button>
+              <div style={{ display: "flex", gap: "10px" }}>
+
+                <button
+                  className="events-refresh-button"
+                  onClick={refreshEvents}
+                  type="button"
+                >
+                  <RefreshCw size={16} />
+                  Clear Filters
+                </button>
+
+                <button
+                  className="events-refresh-button"
+                  onClick={openAddForm}
+                  type="button"
+                >
+                  <Plus size={16} />
+                  Add Event
+                </button>
+
+              </div>
 
             </div>
 
@@ -363,6 +401,7 @@ function SecurityEvents() {
 
               <div className="events-search-box">
                 <Search size={18} />
+
                 <input
                   type="text"
                   placeholder="Search by event, ID or IP address..."
@@ -373,6 +412,7 @@ function SecurityEvents() {
 
               <div className="events-select-box">
                 <Filter size={16} />
+
                 <select
                   value={severityFilter}
                   onChange={(e) => setSeverityFilter(e.target.value)}
@@ -386,6 +426,7 @@ function SecurityEvents() {
               </div>
 
               <div className="events-select-box">
+
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -395,15 +436,8 @@ function SecurityEvents() {
                   <option value="Investigating">Investigating</option>
                   <option value="Resolved">Resolved</option>
                 </select>
-              </div>
 
-              <button
-                className={`events-live-button ${liveMode ? "active" : ""}`}
-                onClick={() => setLiveMode(!liveMode)}
-              >
-                <Radio size={16} />
-                {liveMode ? "Pause Feed" : "Resume Feed"}
-              </button>
+              </div>
 
             </div>
 
@@ -428,6 +462,7 @@ function SecurityEvents() {
                 <tbody>
 
                   {filteredEvents.length > 0 ? (
+
                     filteredEvents.map((event) => (
 
                       <tr key={event.id}>
@@ -457,24 +492,52 @@ function SecurityEvents() {
                         <td className="events-time">{event.time}</td>
 
                         <td>
-                          <button
-                            className="events-view-button"
-                            onClick={() => setSelectedEvent(event)}
-                          >
-                            <Eye size={16} />
-                            View
-                          </button>
+                          <div style={{ display: "flex", gap: "6px" }}>
+
+                            <button
+                              className="events-view-button"
+                              onClick={() => setSelectedEvent(event)}
+                              type="button"
+                            >
+                              <Eye size={16} />
+                              View
+                            </button>
+
+                            <button
+                              className="events-view-button"
+                              onClick={() => openEditForm(event)}
+                              title="Edit Event"
+                              type="button"
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              className="events-view-button"
+                              onClick={() => handleDelete(event.id)}
+                              title="Delete Event"
+                              type="button"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+
+                          </div>
                         </td>
 
                       </tr>
 
                     ))
+
                   ) : (
+
                     <tr>
                       <td colSpan="8" className="events-empty">
-                        No security events found.
+                        {events.length === 0
+                          ? "No security events available. Add an event to get started."
+                          : "No security events match your filters."}
                       </td>
                     </tr>
+
                   )}
 
                 </tbody>
@@ -495,13 +558,13 @@ function SecurityEvents() {
             <div>
               <Server size={20} />
               <span>Event Monitoring System</span>
-              <strong>Operational</strong>
+              <strong>Manual Entry</strong>
             </div>
 
             <div>
               <Globe size={20} />
               <span>Network Monitoring</span>
-              <strong>Active</strong>
+              <strong>Not Connected</strong>
             </div>
 
           </div>
@@ -513,6 +576,175 @@ function SecurityEvents() {
         </div>
 
       </main>
+
+      {/* ADD / EDIT EVENT MODAL */}
+      {showForm && (
+
+        <div
+          className="events-modal-overlay"
+          onClick={() => setShowForm(false)}
+        >
+
+          <div
+            className="events-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <div className="events-modal-heading">
+
+              <div>
+                <span>SECURITY EVENT MANAGEMENT</span>
+                <h2>{editingId ? "Edit Event" : "Add Security Event"}</h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+              >
+                <X size={21} />
+              </button>
+
+            </div>
+
+            <form onSubmit={handleSubmit}>
+
+              <div className="events-modal-body">
+
+                <label>
+                  Event Name *
+                  <input
+                    name="event"
+                    value={formData.event}
+                    onChange={handleInputChange}
+                    placeholder="Enter event name"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Source IP *
+                  <input
+                    name="source"
+                    value={formData.source}
+                    onChange={handleInputChange}
+                    placeholder="Enter source IP"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Destination IP
+                  <input
+                    name="destination"
+                    value={formData.destination}
+                    onChange={handleInputChange}
+                    placeholder="Enter destination IP"
+                  />
+                </label>
+
+                <label>
+                  Event Type *
+                  <input
+                    name="type"
+                    value={formData.type}
+                    onChange={handleInputChange}
+                    placeholder="Enter event type"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Severity
+                  <select
+                    name="severity"
+                    value={formData.severity}
+                    onChange={handleInputChange}
+                  >
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </label>
+
+                <label>
+                  Status
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleInputChange}
+                  >
+                    <option value="Open">Open</option>
+                    <option value="Investigating">Investigating</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </label>
+
+                <label>
+                  Device
+                  <input
+                    name="device"
+                    value={formData.device}
+                    onChange={handleInputChange}
+                    placeholder="Enter device name"
+                  />
+                </label>
+
+                <label>
+                  Automated Response
+                  <input
+                    name="action"
+                    value={formData.action}
+                    onChange={handleInputChange}
+                    placeholder="Enter response details"
+                  />
+                </label>
+
+                <label style={{ gridColumn: "1 / -1" }}>
+                  Description *
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    placeholder="Describe the security event"
+                    rows="3"
+                    required
+                  />
+                </label>
+
+              </div>
+
+              <div style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+                padding: "15px 20px"
+              }}>
+
+                <button
+                  type="button"
+                  className="events-modal-close"
+                  onClick={() => setShowForm(false)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="events-modal-close"
+                >
+                  {editingId ? "Update Event" : "Save Event"}
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      )}
 
       {/* EVENT DETAILS MODAL */}
       {selectedEvent && (
@@ -534,7 +766,10 @@ function SecurityEvents() {
                 <h2>{selectedEvent.id}</h2>
               </div>
 
-              <button onClick={() => setSelectedEvent(null)}>
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+              >
                 <X size={21} />
               </button>
 
@@ -554,7 +789,7 @@ function SecurityEvents() {
 
               <div className="events-detail-item">
                 <span>Destination IP</span>
-                <strong>{selectedEvent.destination}</strong>
+                <strong>{selectedEvent.destination || "Not provided"}</strong>
               </div>
 
               <div className="events-detail-item">
@@ -576,7 +811,7 @@ function SecurityEvents() {
 
               <div className="events-detail-item">
                 <span>Device</span>
-                <strong>{selectedEvent.device}</strong>
+                <strong>{selectedEvent.device || "Not provided"}</strong>
               </div>
 
               <div className="events-detail-item">
@@ -591,7 +826,7 @@ function SecurityEvents() {
 
               <div className="events-detail-description">
                 <span>Automated Response</span>
-                <p>{selectedEvent.action}</p>
+                <p>{selectedEvent.action || "Not provided"}</p>
               </div>
 
             </div>
@@ -599,6 +834,7 @@ function SecurityEvents() {
             <button
               className="events-modal-close"
               onClick={() => setSelectedEvent(null)}
+              type="button"
             >
               Close Details
             </button>
