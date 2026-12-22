@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,12 +9,13 @@ import {
   Activity,
   Shield,
   Fingerprint,
-  ArrowRight,
-  UserPlus
+  ArrowRight
 } from "lucide-react";
 import "./style.css";
 
-const ADMIN_KEY = "threatvision_admin_account";
+// Admin Login Credentials
+const ADMIN_EMAIL = "admin@threatvision.com";
+const ADMIN_PASSWORD = "Admin@123";
 
 function Login() {
   const navigate = useNavigate();
@@ -25,9 +25,6 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
-  const [isRegister, setIsRegister] = useState(
-    !localStorage.getItem(ADMIN_KEY)
-  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -35,60 +32,22 @@ function Login() {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    if (!cleanEmail || !password.trim()) {
+    if (!cleanEmail || !password) {
       setError("Please enter your email and password.");
       return;
     }
 
-    const savedAccount = localStorage.getItem(ADMIN_KEY);
+    if (
+      cleanEmail === ADMIN_EMAIL &&
+      password === ADMIN_PASSWORD
+    ) {
+      const storage = rememberMe ? localStorage : sessionStorage;
 
-    if (isRegister) {
-      if (savedAccount) {
-        setError("An administrator account already exists.");
-        setIsRegister(false);
-        return;
-      }
+      storage.setItem("threatvisionAdmin", "true");
 
-      if (password.length < 8) {
-        setError("Password must contain at least 8 characters.");
-        return;
-      }
-
-      const account = {
-        email: cleanEmail,
-        password: password
-      };
-
-      localStorage.setItem(ADMIN_KEY, JSON.stringify(account));
-
-      setError("Account created successfully. Please sign in.");
-      setPassword("");
-      setIsRegister(false);
-      return;
-    }
-
-    if (!savedAccount) {
-      setError("No administrator account found. Please create an account.");
-      setIsRegister(true);
-      return;
-    }
-
-    try {
-      const account = JSON.parse(savedAccount);
-
-      if (
-        account.email === cleanEmail &&
-        account.password === password
-      ) {
-        const storage = rememberMe ? localStorage : sessionStorage;
-
-        storage.setItem("threatvisionAdmin", "true");
-        navigate("/dashboard");
-      } else {
-        setError("Invalid email or password.");
-      }
-    } catch (err) {
-      setError("Unable to verify account. Please create a new account.");
+      navigate("/dashboard");
+    } else {
+      setError("Invalid email or password.");
     }
   };
 
@@ -121,7 +80,10 @@ function Login() {
 
             <div className="visual-shield">
               <Shield size={100} strokeWidth={1.2} />
-              <Fingerprint className="fingerprint-icon" size={42} />
+              <Fingerprint
+                className="fingerprint-icon"
+                size={42}
+              />
             </div>
 
             <h2>Advanced Security Intelligence</h2>
@@ -152,14 +114,10 @@ function Login() {
             <div className="login-heading">
               <span>ADMINISTRATOR ACCESS</span>
 
-              <h2>
-                {isRegister ? "Create Admin Account" : "Welcome Back"}
-              </h2>
+              <h2>Welcome Back</h2>
 
               <p>
-                {isRegister
-                  ? "Register your administrator account to continue."
-                  : "Sign in to access your security dashboard."}
+                Sign in to access your security dashboard.
               </p>
             </div>
 
@@ -189,14 +147,15 @@ function Login() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  minLength={8}
                   required
                 />
 
                 <button
                   type="button"
                   className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() =>
+                    setShowPassword(!showPassword)
+                  }
                   aria-label="Toggle password visibility"
                 >
                   {showPassword
@@ -205,30 +164,32 @@ function Login() {
                 </button>
               </div>
 
-              {!isRegister && (
-                <div className="login-options">
+              <div className="login-options">
 
-                  <label className="remember-option">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                    />
-                    Remember me
-                  </label>
-
-                  <button
-                    type="button"
-                    className="forgot-password"
-                    onClick={() =>
-                      setError("Account recovery is not available without a backend.")
+                <label className="remember-option">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) =>
+                      setRememberMe(e.target.checked)
                     }
-                  >
-                    Forgot Password?
-                  </button>
+                  />
+                  Remember me
+                </label>
 
-                </div>
-              )}
+                <button
+                  type="button"
+                  className="forgot-password"
+                  onClick={() =>
+                    setError(
+                      "Please contact your system administrator for account recovery."
+                    )
+                  }
+                >
+                  Forgot Password?
+                </button>
+
+              </div>
 
               {error && (
                 <div className="login-error">
@@ -236,35 +197,20 @@ function Login() {
                 </div>
               )}
 
-              <button type="submit" className="login-button">
-                {isRegister ? "Create Account" : "Sign In to Dashboard"}
-                {isRegister
-                  ? <UserPlus size={19} />
-                  : <ArrowRight size={19} />}
+              <button
+                type="submit"
+                className="login-button"
+              >
+                Sign In to Dashboard
+                <ArrowRight size={19} />
               </button>
 
             </form>
 
             <div className="login-security-note">
               <ShieldCheck size={17} />
-              <span>Frontend Local Authentication</span>
+              <span>Frontend Demo Authentication</span>
             </div>
-
-            {!localStorage.getItem(ADMIN_KEY) && !isRegister && (
-              <p>
-                No account yet?{" "}
-                <button
-                  type="button"
-                  className="forgot-password"
-                  onClick={() => {
-                    setIsRegister(true);
-                    setError("");
-                  }}
-                >
-                  Create Account
-                </button>
-              </p>
-            )}
 
           </div>
 
@@ -276,6 +222,7 @@ function Login() {
         </div>
 
       </div>
+
     </div>
   );
 }

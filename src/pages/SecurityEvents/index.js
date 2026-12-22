@@ -20,7 +20,10 @@ import {
   Plus,
   Trash2,
   LogOut,
-  Pencil
+  Pencil,
+  ClipboardList,
+  ShieldAlert,
+  BellRing
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -225,19 +228,64 @@ function SecurityEvents() {
 
         <nav className="events-navigation">
 
-          <NavLink to="/dashboard" className="events-nav-link">
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
             <LayoutDashboard size={19} />
             Dashboard
           </NavLink>
 
-          <NavLink to="/security-events" className="events-nav-link">
+          <NavLink
+            to="/security-events"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
             <Activity size={19} />
             Security Events
           </NavLink>
 
-          <NavLink to="/vulnerabilities" className="events-nav-link">
+          <NavLink
+            to="/vulnerabilities"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
             <Bug size={19} />
             Vulnerability Management
+          </NavLink>
+
+          <NavLink
+            to="/incident-registration"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <ClipboardList size={19} />
+            Incident Registration
+          </NavLink>
+
+          <NavLink
+            to="/severity-classification"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <ShieldAlert size={19} />
+            Severity Classification
+          </NavLink>
+
+          <NavLink
+            to="/security-alerts"
+            className={({ isActive }) =>
+              `events-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <BellRing size={19} />
+            Security Alert Notifications
           </NavLink>
 
         </nav>

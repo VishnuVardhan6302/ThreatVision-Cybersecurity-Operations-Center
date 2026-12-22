@@ -11,12 +11,13 @@ import {
   ChevronDown,
   AlertTriangle,
   ShieldAlert,
-  CircleCheck,
   Clock,
   Server,
   Globe,
   LockKeyhole,
-  LogOut
+  LogOut,
+  ClipboardList,
+  BellRing
 } from "lucide-react";
 
 import {
@@ -62,17 +63,13 @@ const statCards = [
 function Dashboard() {
   const navigate = useNavigate();
 
-  // Logout functionality
   const handleLogout = () => {
     localStorage.removeItem("threatvisionAdmin");
     sessionStorage.removeItem("threatvisionAdmin");
-
     navigate("/login", { replace: true });
   };
 
   // No mock data
-  // Connect the API here when backend endpoints are available.
-
   const threatActivity = [];
   const severityData = [];
   const recentEvents = [];
@@ -126,6 +123,21 @@ function Dashboard() {
           <NavLink to="/vulnerabilities" className="soc-nav-link">
             <Bug size={19} />
             <span>Vulnerability Management</span>
+          </NavLink>
+
+          <NavLink to="/incident-registration" className="soc-nav-link">
+            <ClipboardList size={19} />
+            <span>Incident Registration</span>
+          </NavLink>
+
+          <NavLink to="/severity-classification" className="soc-nav-link">
+            <AlertTriangle size={19} />
+            <span>Severity Classification</span>
+          </NavLink>
+
+          <NavLink to="/security-alerts" className="soc-nav-link">
+            <BellRing size={19} />
+            <span>Security Alert Notifications</span>
           </NavLink>
 
         </nav>
@@ -240,7 +252,6 @@ function Dashboard() {
           <div className="soc-stats-grid">
 
             {statCards.map((item) => {
-
               const Icon = item.icon;
 
               return (
@@ -262,7 +273,6 @@ function Dashboard() {
 
                 </div>
               );
-
             })}
 
           </div>
@@ -317,18 +327,8 @@ function Dashboard() {
                           x2="0"
                           y2="1"
                         >
-                          <stop
-                            offset="5%"
-                            stopColor="#00c99a"
-                            stopOpacity={0.3}
-                          />
-
-                          <stop
-                            offset="95%"
-                            stopColor="#00c99a"
-                            stopOpacity={0}
-                          />
-
+                          <stop offset="5%" stopColor="#00c99a" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#00c99a" stopOpacity={0} />
                         </linearGradient>
 
                         <linearGradient
@@ -338,37 +338,17 @@ function Dashboard() {
                           x2="0"
                           y2="1"
                         >
-                          <stop
-                            offset="5%"
-                            stopColor="#568bff"
-                            stopOpacity={0.2}
-                          />
-
-                          <stop
-                            offset="95%"
-                            stopColor="#568bff"
-                            stopOpacity={0}
-                          />
-
+                          <stop offset="5%" stopColor="#568bff" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="#568bff" stopOpacity={0} />
                         </linearGradient>
 
                       </defs>
 
-                      <CartesianGrid
-                        stroke="#26384b"
-                        strokeDasharray="3 3"
-                      />
+                      <CartesianGrid stroke="#26384b" strokeDasharray="3 3" />
 
-                      <XAxis
-                        dataKey="time"
-                        stroke="#8295a9"
-                        tick={{ fontSize: 11 }}
-                      />
+                      <XAxis dataKey="time" stroke="#8295a9" tick={{ fontSize: 11 }} />
 
-                      <YAxis
-                        stroke="#8295a9"
-                        tick={{ fontSize: 11 }}
-                      />
+                      <YAxis stroke="#8295a9" tick={{ fontSize: 11 }} />
 
                       <Tooltip
                         contentStyle={{
@@ -399,11 +379,7 @@ function Dashboard() {
 
                   </ResponsiveContainer>
 
-                ) : (
-
-                  getEmptyMessage()
-
-                )}
+                ) : getEmptyMessage()}
 
               </div>
 
@@ -413,12 +389,10 @@ function Dashboard() {
             <section className="soc-panel severity-panel">
 
               <div className="soc-panel-heading">
-
                 <div>
                   <h3>Threat Severity</h3>
                   <p>Distribution of detected threats</p>
                 </div>
-
               </div>
 
               <div className="soc-pie-chart">
@@ -441,10 +415,7 @@ function Dashboard() {
                       >
 
                         {severityData.map((item) => (
-                          <Cell
-                            key={item.name}
-                            fill={item.color}
-                          />
+                          <Cell key={item.name} fill={item.color} />
                         ))}
 
                       </Pie>
@@ -464,11 +435,7 @@ function Dashboard() {
 
                   </ResponsiveContainer>
 
-                ) : (
-
-                  getEmptyMessage()
-
-                )}
+                ) : getEmptyMessage()}
 
               </div>
 
@@ -488,10 +455,7 @@ function Dashboard() {
                 </p>
               </div>
 
-              <NavLink
-                to="/security-events"
-                className="soc-view-all"
-              >
+              <NavLink to="/security-events" className="soc-view-all">
                 View All
               </NavLink>
 
@@ -519,31 +483,18 @@ function Dashboard() {
                     recentEvents.map((event) => (
 
                       <tr key={event.id}>
-
-                        <td className="event-id">
-                          {event.id}
-                        </td>
-
+                        <td className="event-id">{event.id}</td>
                         <td>{event.event}</td>
-
-                        <td className="source-ip">
-                          {event.source}
-                        </td>
-
+                        <td className="source-ip">{event.source}</td>
                         <td>{event.type}</td>
 
                         <td>
-                          <span
-                            className={`severity-badge ${event.severity.toLowerCase()}`}
-                          >
+                          <span className={`severity-badge ${event.severity.toLowerCase()}`}>
                             {event.severity}
                           </span>
                         </td>
 
-                        <td className="event-time">
-                          {event.time}
-                        </td>
-
+                        <td className="event-time">{event.time}</td>
                       </tr>
 
                     ))
@@ -551,13 +502,7 @@ function Dashboard() {
                   ) : (
 
                     <tr>
-                      <td
-                        colSpan="6"
-                        style={{
-                          textAlign: "center",
-                          padding: "25px"
-                        }}
-                      >
+                      <td colSpan="6" style={{ textAlign: "center", padding: "25px" }}>
                         No security events available.
                       </td>
                     </tr>
@@ -577,7 +522,6 @@ function Dashboard() {
 
             <div className="soc-system-card">
               <Server size={20} />
-
               <div>
                 <h4>Server Status</h4>
                 <span>Data unavailable</span>
@@ -586,7 +530,6 @@ function Dashboard() {
 
             <div className="soc-system-card">
               <Globe size={20} />
-
               <div>
                 <h4>Network Security</h4>
                 <span>Data unavailable</span>
@@ -595,7 +538,6 @@ function Dashboard() {
 
             <div className="soc-system-card">
               <LockKeyhole size={20} />
-
               <div>
                 <h4>Firewall Status</h4>
                 <span>Data unavailable</span>
@@ -604,7 +546,6 @@ function Dashboard() {
 
             <div className="soc-system-card">
               <Clock size={20} />
-
               <div>
                 <h4>Last Security Scan</h4>
                 <span>Not available</span>
@@ -616,10 +557,7 @@ function Dashboard() {
           {/* FOOTER */}
           <footer className="soc-footer">
             © 2026 ThreatVision | Cybersecurity Operations Center
-
-            <span>
-              SECURE MONITORING PLATFORM
-            </span>
+            <span>SECURE MONITORING PLATFORM</span>
           </footer>
 
         </div>
